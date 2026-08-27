@@ -125,7 +125,7 @@ bool QualisysDriver::init() {
     }
   }
   // Read system settings
-  if (!port_protocol.ReadCameraSystemSettings()){
+  if (!port_protocol.ReadGeneralSettings()){
     RCLCPP_FATAL(node->get_logger(), "Reading QTM system settings failed: %s",
                  port_protocol.GetErrorString());
     return false;

@@ -16,6 +16,7 @@
 #include "RTProtocol.h"
 #include "Markup.h"
 #include "Network.h"
+#include <cstdio>
 #include <stdexcept>
 
 #ifdef _WIN32
@@ -645,7 +646,14 @@ bool CRTProtocol::GetCapture(const char* pFileName, bool bC3D)
                     }
                     else
                     {
-                        sprintf(maErrorStr, "No packet received. %s.", maErrorStr);
+                        const std::string previous_error(maErrorStr);
+                        constexpr std::size_t prefix_length = sizeof("No packet received. ") - 1;
+                        constexpr std::size_t suffix_length = sizeof(".") - 1;
+                        constexpr std::size_t max_previous_error =
+                            sizeof(maErrorStr) - prefix_length - suffix_length - 1;
+                        std::snprintf(
+                            maErrorStr, sizeof(maErrorStr), "No packet received. %.*s.",
+                            static_cast<int>(max_previous_error), previous_error.c_str());
                     }
                 }
                 else
