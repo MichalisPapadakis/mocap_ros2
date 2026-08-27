@@ -23,7 +23,6 @@ def generate_launch_description():
         for name, value in arguments.items()
     ]
     parameters = {name: LaunchConfiguration(name) for name in arguments}
-    parameters["model_list"] = []
     return LaunchDescription(declarations + [
         Node(
             package="mocap_qualisys",
