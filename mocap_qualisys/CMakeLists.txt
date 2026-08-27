@@ -1,0 +1,28 @@
+cmake_minimum_required(VERSION 3.16)
+project(mocap_qualisys)
+find_package(ament_cmake REQUIRED)
+find_package(Boost REQUIRED)
+find_package(Eigen3 REQUIRED)
+find_package(geometry_msgs REQUIRED)
+find_package(mocap_base REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(tf2_ros REQUIRED)
+add_library(mocap_qualisys_driver src/QualisysDriver.cpp
+  include/mocap_qualisys/RTProtocol.cpp include/mocap_qualisys/Markup.cpp
+  include/mocap_qualisys/RTPacket.cpp include/mocap_qualisys/Network.cpp)
+target_compile_features(mocap_qualisys_driver PUBLIC cxx_std_17)
+target_include_directories(mocap_qualisys_driver PUBLIC
+  $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include> $<INSTALL_INTERFACE:include>)
+ament_target_dependencies(mocap_qualisys_driver geometry_msgs mocap_base rclcpp tf2_ros)
+target_link_libraries(mocap_qualisys_driver Eigen3::Eigen ${mocap_base_TARGETS} ${Boost_LIBRARIES})
+add_executable(mocap_qualisys_node src/qualisys.cpp)
+target_compile_features(mocap_qualisys_node PUBLIC cxx_std_17)
+ament_target_dependencies(mocap_qualisys_node rclcpp)
+target_link_libraries(mocap_qualisys_node mocap_qualisys_driver)
+install(TARGETS mocap_qualisys_driver mocap_qualisys_node
+  ARCHIVE DESTINATION lib LIBRARY DESTINATION lib RUNTIME DESTINATION lib/${PROJECT_NAME})
+install(DIRECTORY include/ DESTINATION include)
+install(DIRECTORY launch/ DESTINATION share/${PROJECT_NAME}/launch)
+ament_export_include_directories(include)
+ament_export_dependencies(geometry_msgs mocap_base rclcpp tf2_ros)
+ament_package()

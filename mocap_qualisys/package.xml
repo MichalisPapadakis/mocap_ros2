@@ -1,0 +1,12 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>mocap_qualisys</name><version>0.0.1</version>
+  <description>ROS 2 driver for Qualisys motion-capture systems.</description>
+  <maintainer email="sunke.polyu@gmail.com">Ke Sun</maintainer><license>Apache-2.0</license><author>Ke Sun</author>
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>boost</depend>
+  <depend>eigen</depend>
+  <depend>geometry_msgs</depend><depend>mocap_base</depend><depend>rclcpp</depend><depend>tf2_ros</depend>
+  <exec_depend>launch</exec_depend><exec_depend>launch_ros</exec_depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>
