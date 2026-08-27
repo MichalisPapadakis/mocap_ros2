@@ -10,7 +10,12 @@
 namespace {
 builtin_interfaces::msg::Time timeFromSeconds(double seconds)
 {
-  return rclcpp::Time(static_cast<int64_t>(seconds * 1e9), RCL_ROS_TIME).to_msg();
+  constexpr int64_t nanoseconds_per_second = 1000000000LL;
+  const int64_t nanoseconds = static_cast<int64_t>(seconds * nanoseconds_per_second);
+  builtin_interfaces::msg::Time message;
+  message.sec = static_cast<int32_t>(nanoseconds / nanoseconds_per_second);
+  message.nanosec = static_cast<uint32_t>(nanoseconds % nanoseconds_per_second);
+  return message;
 }
 void setQuaternion(geometry_msgs::msg::Quaternion & message, const Eigen::Quaterniond & value)
 {

@@ -24,6 +24,7 @@ class QualisysDriver : public MoCapDriverBase {
  private:
   void handleFrame() override;
   void handleSubject(int subject_index) override;
+  static double deg2rad;
   int base_port;
   unsigned short udp_stream_port;
   int qtm_protocol_version;

@@ -27,6 +27,18 @@
 using namespace std;
 using namespace Eigen;
 
+namespace {
+builtin_interfaces::msg::Time timeFromSeconds(double seconds)
+{
+  constexpr int64_t nanoseconds_per_second = 1000000000LL;
+  const int64_t nanoseconds = static_cast<int64_t>(seconds * nanoseconds_per_second);
+  builtin_interfaces::msg::Time message;
+  message.sec = static_cast<int32_t>(nanoseconds / nanoseconds_per_second);
+  message.nanosec = static_cast<uint32_t>(nanoseconds % nanoseconds_per_second);
+  return message;
+}
+}  // namespace
+
 namespace mocap{
 
 double QualisysDriver::deg2rad = M_PI / 180.0;
@@ -36,7 +48,8 @@ bool QualisysDriver::init() {
   // of the workspace options
   server_address = node->declare_parameter<std::string>("server_address", "");
   base_port = node->declare_parameter<int>("server_base_port", 22222);
-  model_list = node->declare_parameter<std::vector<std::string>>("model_list", {});
+  model_list = node->declare_parameter<std::vector<std::string>>(
+    "model_list", std::vector<std::string>{});
   int unsigned_frame_rate;
   unsigned_frame_rate = node->declare_parameter<int>("frame_rate", 0);
   frame_rate = unsigned_frame_rate > 0 ? unsigned_frame_rate : 0;
@@ -336,8 +349,7 @@ void QualisysDriver::handleSubject(int sub_idx) {
     Quaterniond att = subjects.at(subject_name)->getAttitude();
     Vector3d pos = subjects.at(subject_name)->getPosition();
     geometry_msgs::msg::TransformStamped stamped_transform;
-    stamped_transform.header.stamp =
-      rclcpp::Time(static_cast<int64_t>(time * 1e9), RCL_ROS_TIME).to_msg();
+    stamped_transform.header.stamp = timeFromSeconds(time);
     stamped_transform.header.frame_id = fixed_frame_id;
     stamped_transform.child_frame_id = subject_name;
     stamped_transform.transform.translation.x = pos.x();

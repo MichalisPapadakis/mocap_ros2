@@ -13,4 +13,5 @@ add_library(ViconDataStreamSDK_CPP
 target_include_directories(ViconDataStreamSDK_CPP
   PUBLIC Vicon/CrossMarket/DataStream
   PRIVATE Vicon/CrossMarket)
+target_compile_definitions(ViconDataStreamSDK_CPP PRIVATE BOOST_BIND_GLOBAL_PLACEHOLDERS)
 target_link_libraries(ViconDataStreamSDK_CPP ${Boost_LIBRARIES})

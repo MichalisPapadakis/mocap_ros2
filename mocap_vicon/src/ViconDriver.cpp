@@ -17,6 +17,7 @@
  */
 
 #include <ctime>
+#include <cstdint>
 #include <Eigen/Dense>
 #include <Eigen/Geometry>
 #include <geometry_msgs/msg/transform_stamped.hpp>
@@ -26,12 +27,24 @@ using namespace std;
 using namespace Eigen;
 namespace ViconSDK = ViconDataStreamSDK::CPP;
 
+namespace {
+builtin_interfaces::msg::Time timeFromNanoseconds(int64_t nanoseconds)
+{
+  constexpr int64_t nanoseconds_per_second = 1000000000LL;
+  builtin_interfaces::msg::Time message;
+  message.sec = static_cast<int32_t>(nanoseconds / nanoseconds_per_second);
+  message.nanosec = static_cast<uint32_t>(nanoseconds % nanoseconds_per_second);
+  return message;
+}
+}  // namespace
+
 namespace mocap {
 
 bool ViconDriver::init() {
 
   server_address = node->declare_parameter<std::string>("server_address", "alkaline2");
-  model_list = node->declare_parameter<std::vector<std::string>>("model_list", {});
+  model_list = node->declare_parameter<std::vector<std::string>>(
+    "model_list", std::vector<std::string>{});
   int signed_frame_rate;
   signed_frame_rate = node->declare_parameter<int>("frame_rate", 100);
   frame_rate = signed_frame_rate > 0 ? signed_frame_rate : 0;
@@ -154,7 +167,7 @@ void ViconDriver::handleFrame() {
 
 void ViconDriver::handleSubject(int sub_idx) {
 
-  boost::unique_lock<boost::shared_mutex> write_lock(mtx);
+  boost::unique_lock<boost::shared_mutex> write_lock(mutex);
   // We assume each subject has only one segment
   string subject_name = client->GetSubjectName(sub_idx).SubjectName;
   string segment_name = client->GetSegmentName(subject_name, 0).SegmentName;
@@ -197,7 +210,7 @@ void ViconDriver::handleSubject(int sub_idx) {
     Quaterniond att = subjects[subject_name]->getAttitude();
     Vector3d pos = subjects[subject_name]->getPosition();
     geometry_msgs::msg::TransformStamped stamped_transform;
-    stamped_transform.header.stamp = node->now().to_msg();
+    stamped_transform.header.stamp = timeFromNanoseconds(node->now().nanoseconds());
     stamped_transform.header.frame_id = fixed_frame_id;
     stamped_transform.child_frame_id = subject_name;
     stamped_transform.transform.translation.x = pos.x();
