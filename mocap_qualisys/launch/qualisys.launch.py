@@ -6,13 +6,13 @@ from launch_ros.actions import Node
 
 def generate_launch_description():
     arguments = {
-        "server_address": "qtm-pc",
+        "server_address": "192.168.0.246",
         "server_base_port": "22222",
         "frame_rate": "0",
         "max_accel": "10.0",
         "publish_tf": "true",
         "track_6_dofs": "true",
-        "track_labeled_markers": "false",
+        "track_labeled_markers": "true",
         "track_unlabeled_markers": "false",
         "fixed_frame_id": "mocap",
         "udp_port": "0",
